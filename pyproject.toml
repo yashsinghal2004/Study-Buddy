@@ -22,7 +22,7 @@ dependencies = [
     "streamlit>=1.35",
     "pandas>=2.2",
     "langchain-core>=0.3",
-    "langchain-groq>=0.2",
+    "langchain-groq>=1.2.1",
 ]
 
 [project.optional-dependencies]
