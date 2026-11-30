@@ -15,6 +15,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     LOG_JSON=true \
     DATABASE_URL=sqlite:////data/study_buddy.db
 
+# Apply the available libzstd1 security fix before dropping root privileges.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends --only-upgrade libzstd1 \
+    && rm -rf /var/lib/apt/lists/*
+
 RUN groupadd --system --gid 10001 app \
     && useradd --system --uid 10001 --gid app --home-dir /home/app --create-home app \
     && mkdir /data && chown app:app /data
