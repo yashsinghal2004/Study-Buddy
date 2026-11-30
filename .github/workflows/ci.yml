@@ -81,10 +81,11 @@ jobs:
         with:
           context: .
           load: true
+          pull: true
           tags: study-buddy:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
-      - uses: aquasecurity/trivy-action@0.28.0
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: study-buddy:ci
           severity: CRITICAL,HIGH
