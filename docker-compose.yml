@@ -1,0 +1,24 @@
+services:
+  api:
+    build: .
+    image: study-buddy:local
+    environment:
+      LLM_PROVIDER: ${LLM_PROVIDER:-groq}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+    ports: ["8000:8000"]
+    volumes: ["studybuddy-data:/data"]
+    restart: unless-stopped
+
+  ui:
+    image: study-buddy:local
+    command: ["study-buddy-ui"]
+    environment:
+      API_BASE_URL: http://api:8000
+    ports: ["8501:8501"]
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  studybuddy-data:

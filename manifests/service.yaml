@@ -1,11 +1,19 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: study-buddy-service
+  name: study-buddy-api
 spec:
-  selector:
-    app: study-buddy
+  selector: {app: study-buddy-api}
   ports:
-    - port: 80
-      targetPort: 8501
+  - {port: 80, targetPort: 8000}
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: study-buddy-service   # public entrypoint (kept for the existing ArgoCD app)
+spec:
+  selector: {app: study-buddy-ui}
+  ports:
+  - {port: 80, targetPort: 8501}
   type: NodePort

@@ -1,0 +1,8 @@
+[
+  {"topic": "Photosynthesis", "doc": "photosynthesis", "difficulty": "easy"},
+  {"topic": "TCP reliability and congestion control", "doc": "tcp", "difficulty": "medium"},
+  {"topic": "Python Global Interpreter Lock", "doc": "python-gil", "difficulty": "medium"},
+  {"topic": "Mitochondria", "doc": "mitochondria", "difficulty": "easy"},
+  {"topic": "SQL joins", "doc": "sql-joins", "difficulty": "hard"},
+  {"topic": "Newton's laws of motion", "doc": "newton-laws", "difficulty": "medium"}
+]

@@ -1,6 +1,24 @@
-logs/
-venv
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Secrets / local state
 .env
-LLMOPS_3.egg-info/
+data/
+logs/
 results/
-study_buddy.egg-info
+eval_reports/
+
+# Personal files
+*Resume*.pdf

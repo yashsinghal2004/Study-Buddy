@@ -1,0 +1,26 @@
+[
+  {
+    "id": "photosynthesis",
+    "text": "Photosynthesis is the process by which plants, algae and some bacteria convert light energy into chemical energy. It takes place in the chloroplasts, which contain the green pigment chlorophyll. During the light-dependent reactions, chlorophyll absorbs sunlight and splits water molecules, releasing oxygen and producing ATP and NADPH. In the Calvin cycle, the plant uses that ATP and NADPH to fix carbon dioxide into glucose. The overall reaction consumes carbon dioxide and water and yields glucose and oxygen. Photosynthesis is the foundation of most food chains on Earth."
+  },
+  {
+    "id": "tcp",
+    "text": "The Transmission Control Protocol provides reliable, ordered delivery of a byte stream between two hosts. A connection is opened with a three-way handshake consisting of SYN, SYN-ACK and ACK segments. Each segment carries a sequence number so the receiver can reorder packets and detect losses. Lost segments are retransmitted after a timeout or after duplicate acknowledgements. Flow control uses a receive window to stop a fast sender from overwhelming a slow receiver. Congestion control algorithms such as slow start reduce the sending rate when the network becomes overloaded."
+  },
+  {
+    "id": "python-gil",
+    "text": "The Global Interpreter Lock in CPython is a mutex that allows only one thread to execute Python bytecode at a time. It simplifies memory management because reference counting is not thread safe without it. As a result, CPU-bound programs written with threads do not run in parallel on multiple cores. Input and output operations release the lock, so threads still help with network and disk bound workloads. For CPU-bound parallelism, developers use the multiprocessing module, which starts separate processes with their own interpreters. Recent Python releases include an experimental free-threaded build that removes the lock."
+  },
+  {
+    "id": "mitochondria",
+    "text": "Mitochondria are organelles found in most eukaryotic cells and are often called the powerhouse of the cell. They generate most of the cell's adenosine triphosphate through oxidative phosphorylation. The inner membrane is folded into cristae, which increase the surface area available for the electron transport chain. Mitochondria contain their own circular DNA and ribosomes, which supports the endosymbiotic theory that they descend from ancient bacteria. They also help regulate calcium levels and programmed cell death. Cells with high energy demands, such as muscle cells, contain many mitochondria."
+  },
+  {
+    "id": "sql-joins",
+    "text": "A SQL join combines rows from two tables based on a related column. An inner join returns only the rows that have matching values in both tables. A left outer join returns every row from the left table and fills unmatched columns from the right table with NULL. A full outer join returns all rows from both tables, using NULL where no match exists. A cross join produces the Cartesian product of the two tables. Joins on indexed foreign key columns are much faster than joins on unindexed columns."
+  },
+  {
+    "id": "newton-laws",
+    "text": "Newton's first law states that an object remains at rest or in uniform motion unless acted on by a net external force. This property of matter is called inertia. The second law says that acceleration is proportional to net force and inversely proportional to mass, summarised by the equation F equals m times a. The third law states that for every action there is an equal and opposite reaction. Together, these laws describe the motion of everyday objects at speeds far below the speed of light. They break down for very small scales, where quantum mechanics applies."
+  }
+]

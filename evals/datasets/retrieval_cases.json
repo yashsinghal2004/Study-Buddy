@@ -1,0 +1,14 @@
+[
+  {"query": "How do plants turn sunlight into glucose?", "relevant_doc": "photosynthesis"},
+  {"query": "What does chlorophyll do in the chloroplast?", "relevant_doc": "photosynthesis"},
+  {"query": "Explain the three-way handshake", "relevant_doc": "tcp"},
+  {"query": "How does congestion control and slow start work?", "relevant_doc": "tcp"},
+  {"query": "Why can't Python threads use multiple cores for CPU-bound code?", "relevant_doc": "python-gil"},
+  {"query": "multiprocessing versus threads for parallelism", "relevant_doc": "python-gil"},
+  {"query": "Which organelle produces ATP through oxidative phosphorylation?", "relevant_doc": "mitochondria"},
+  {"query": "endosymbiotic theory and mitochondrial DNA", "relevant_doc": "mitochondria"},
+  {"query": "difference between inner join and left outer join", "relevant_doc": "sql-joins"},
+  {"query": "what is a cross join Cartesian product", "relevant_doc": "sql-joins"},
+  {"query": "What does F equals m a describe?", "relevant_doc": "newton-laws"},
+  {"query": "inertia and net external force", "relevant_doc": "newton-laws"}
+]

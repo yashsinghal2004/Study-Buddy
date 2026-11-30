@@ -1,7 +1,0 @@
-langchain
-langchain-groq
-pandas
-streamlit
-langchain-core
-langchain-community
-python-dotenv
