@@ -1,20 +1,24 @@
+# Local development / demo:   docker compose up --build        -> http://localhost:3000
+# Production-like stack:       docker compose -f docker-compose.yml -f docker-compose.prod.yml up --build
+#
+# The browser only ever talks to `web`. `api` is internal (the port below is for local debugging).
 services:
   api:
-    build: .
-    image: study-buddy:local
+    build: ./backend
+    image: study-buddy-api:local
     environment:
       LLM_PROVIDER: ${LLM_PROVIDER:-groq}
       GROQ_API_KEY: ${GROQ_API_KEY:-}
-    ports: ["8000:8000"]
+    ports: ["127.0.0.1:8000:8000"]
     volumes: ["studybuddy-data:/data"]
     restart: unless-stopped
 
-  ui:
-    image: study-buddy:local
-    command: ["study-buddy-ui"]
+  web:
+    build: ./frontend
+    image: study-buddy-web:local
     environment:
-      API_BASE_URL: http://api:8000
-    ports: ["8501:8501"]
+      BACKEND_URL: http://api:8000
+    ports: ["3000:3000"]
     depends_on:
       api:
         condition: service_healthy

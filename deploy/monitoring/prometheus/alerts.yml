@@ -1,0 +1,76 @@
+# SLOs (30-day window) these alerts protect:
+#   availability  : 99.5% of API requests are not 5xx
+#   latency       : 95% of non-generation requests finish in < 1s
+#   LLM health    : < 5% of provider calls fail after retries
+#   content safety: guardrail interventions are visible, spikes are investigated
+groups:
+  - name: study-buddy-slo
+    rules:
+      - record: studybuddy:http_error_ratio:5m
+        expr: |
+          sum(rate(studybuddy_http_requests_total{status=~"5.."}[5m]))
+          / clamp_min(sum(rate(studybuddy_http_requests_total[5m])), 1e-9)
+
+      - record: studybuddy:llm_error_ratio:5m
+        expr: |
+          sum(rate(studybuddy_llm_calls_total{outcome="error"}[5m]))
+          / clamp_min(sum(rate(studybuddy_llm_calls_total[5m])), 1e-9)
+
+      # Multi-window burn rate on the 99.5% availability SLO (error budget = 0.5%).
+      - alert: StudyBuddyErrorBudgetFastBurn
+        expr: |
+          studybuddy:http_error_ratio:5m > (14.4 * 0.005)
+          and
+          (sum(rate(studybuddy_http_requests_total{status=~"5.."}[1h]))
+           / clamp_min(sum(rate(studybuddy_http_requests_total[1h])), 1e-9)) > (14.4 * 0.005)
+        for: 2m
+        labels: {severity: page}
+        annotations:
+          summary: "Burning the 30-day error budget ~14x too fast"
+
+      - alert: StudyBuddyErrorBudgetSlowBurn
+        expr: |
+          (sum(rate(studybuddy_http_requests_total{status=~"5.."}[6h]))
+           / clamp_min(sum(rate(studybuddy_http_requests_total[6h])), 1e-9)) > (6 * 0.005)
+        for: 15m
+        labels: {severity: ticket}
+        annotations:
+          summary: "Sustained elevated 5xx rate (6x budget burn)"
+
+      - alert: StudyBuddyLLMProviderDegraded
+        expr: studybuddy:llm_error_ratio:5m > 0.05
+        for: 10m
+        labels: {severity: page}
+        annotations:
+          summary: "More than 5% of LLM calls are failing"
+
+      - alert: StudyBuddySlowReads
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(studybuddy_http_request_seconds_bucket{route!~"/v1/quizzes(/stream)?"}[5m]))) > 1
+        for: 10m
+        labels: {severity: ticket}
+        annotations:
+          summary: "p95 latency of non-generation endpoints above 1s"
+
+      - alert: StudyBuddyGenerationQualityDrop
+        expr: |
+          sum(rate(studybuddy_questions_total{outcome="accepted"}[30m]))
+          / clamp_min(sum(rate(studybuddy_questions_total[30m])), 1e-9) < 0.6
+        for: 30m
+        labels: {severity: ticket}
+        annotations:
+          summary: "Under 60% of generated questions pass the quality gates (prompt or model regression?)"
+
+      - alert: StudyBuddyGuardrailSpike
+        expr: sum(rate(studybuddy_guardrail_events_total[15m])) > 0.2
+        for: 15m
+        labels: {severity: ticket}
+        annotations:
+          summary: "Unusual volume of prompt-injection guardrail events (possible abuse or poisoned upload)"
+
+      - alert: StudyBuddyAuthFailureSpike
+        expr: sum(rate(studybuddy_auth_events_total{event="login_failed"}[10m])) > 1
+        for: 10m
+        labels: {severity: ticket}
+        annotations:
+          summary: "Many failed logins (credential stuffing?)"

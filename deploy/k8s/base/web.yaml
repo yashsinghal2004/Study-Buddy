@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: study-buddy-web
+  labels: {app: study-buddy-web}
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: study-buddy-web}
+  template:
+    metadata:
+      labels: {app: study-buddy-web}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+      - name: web
+        image: yash9886/study-buddy-web   # tag is set by the overlay's `images:` (CI bumps it)
+        ports:
+        - containerPort: 3000
+        env:
+        - {name: BACKEND_URL, value: "http://study-buddy-api"}
+        readinessProbe:
+          httpGet: {path: /api/health, port: 3000}
+          periodSeconds: 10
+        livenessProbe:
+          httpGet: {path: /api/health, port: 3000}
+          initialDelaySeconds: 10
+          periodSeconds: 20
+        resources:
+          requests: {cpu: 100m, memory: 128Mi}
+          limits: {cpu: 500m, memory: 384Mi}
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities: {drop: ["ALL"]}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: study-buddy-service   # public entrypoint (name kept for the existing ArgoCD app)
+spec:
+  selector: {app: study-buddy-web}
+  ports:
+  - {port: 80, targetPort: 3000}
+  type: NodePort

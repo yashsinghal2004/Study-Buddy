@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: study-buddy-api
+  labels: {app: study-buddy-api}
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: study-buddy-api}
+  template:
+    metadata:
+      labels: {app: study-buddy-api}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8000"
+        prometheus.io/path: /metrics
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+      - name: api
+        image: yash9886/study-buddy   # tag is set by the overlay's `images:` (CI bumps it)
+        ports:
+        - containerPort: 8000
+        env:
+        - {name: LLM_PROVIDER, value: groq}
+        - {name: LOG_JSON, value: "true"}
+        - name: GROQ_API_KEY
+          valueFrom:
+            secretKeyRef: {name: groq-api-secret, key: GROQ_API_KEY}
+        readinessProbe:
+          httpGet: {path: /health/ready, port: 8000}
+          periodSeconds: 10
+        livenessProbe:
+          httpGet: {path: /health/live, port: 8000}
+          initialDelaySeconds: 10
+          periodSeconds: 20
+        resources:
+          requests: {cpu: 100m, memory: 256Mi}
+          limits: {cpu: "1", memory: 512Mi}
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities: {drop: ["ALL"]}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: study-buddy-api
+spec:
+  selector: {app: study-buddy-api}
+  ports:
+  - {port: 80, targetPort: 8000}
+  type: ClusterIP   # internal only: the browser talks to the web app, never to the API

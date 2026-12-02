@@ -1,4 +1,4 @@
-# Python
+# --- Python (backend) ---
 __pycache__/
 *.py[cod]
 *.egg-info/
@@ -13,12 +13,28 @@ venv/
 coverage.xml
 htmlcov/
 
-# Secrets / local state
+# --- Node (frontend) ---
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+frontend/coverage/
+
+# --- Secrets / local state ---
 .env
+.env.*
+!.env.example
 data/
 logs/
 results/
 eval_reports/
 
-# Personal files
+# --- Editors / OS ---
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# --- Personal files ---
 *Resume*.pdf

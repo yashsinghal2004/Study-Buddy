@@ -1,0 +1,93 @@
+{
+  "uid": "study-buddy",
+  "title": "Study Buddy",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "time": {"from": "now-6h", "to": "now"},
+  "tags": ["study-buddy"],
+  "panels": [
+    {
+      "id": 1, "type": "stat", "title": "Availability (1h)",
+      "gridPos": {"h": 4, "w": 6, "x": 0, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "percentunit", "decimals": 3,
+        "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "orange", "value": 0.99}, {"color": "green", "value": 0.995}]}}},
+      "targets": [{"refId": "A", "expr": "1 - (sum(rate(studybuddy_http_requests_total{status=~\"5..\"}[1h])) / clamp_min(sum(rate(studybuddy_http_requests_total[1h])), 1e-9))"}]
+    },
+    {
+      "id": 2, "type": "stat", "title": "LLM error ratio (15m)",
+      "gridPos": {"h": 4, "w": 6, "x": 6, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "percentunit",
+        "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "orange", "value": 0.02}, {"color": "red", "value": 0.05}]}}},
+      "targets": [{"refId": "A", "expr": "sum(rate(studybuddy_llm_calls_total{outcome=\"error\"}[15m])) / clamp_min(sum(rate(studybuddy_llm_calls_total[15m])), 1e-9)"}]
+    },
+    {
+      "id": 3, "type": "stat", "title": "Question acceptance rate (1h)",
+      "gridPos": {"h": 4, "w": 6, "x": 12, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "percentunit",
+        "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "orange", "value": 0.6}, {"color": "green", "value": 0.8}]}}},
+      "targets": [{"refId": "A", "expr": "sum(rate(studybuddy_questions_total{outcome=\"accepted\"}[1h])) / clamp_min(sum(rate(studybuddy_questions_total[1h])), 1e-9)"}]
+    },
+    {
+      "id": 4, "type": "stat", "title": "Guardrail events (1h)",
+      "gridPos": {"h": 4, "w": 6, "x": 18, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"refId": "A", "expr": "sum(increase(studybuddy_guardrail_events_total[1h]))"}]
+    },
+    {
+      "id": 5, "type": "timeseries", "title": "Request rate by status",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 4},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"refId": "A", "legendFormat": "{{status}}", "expr": "sum by (status) (rate(studybuddy_http_requests_total[5m]))"}]
+    },
+    {
+      "id": 6, "type": "timeseries", "title": "HTTP latency p50 / p95 / p99",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 4},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "s"}},
+      "targets": [
+        {"refId": "A", "legendFormat": "p50", "expr": "histogram_quantile(0.50, sum by (le) (rate(studybuddy_http_request_seconds_bucket[5m])))"},
+        {"refId": "B", "legendFormat": "p95", "expr": "histogram_quantile(0.95, sum by (le) (rate(studybuddy_http_request_seconds_bucket[5m])))"},
+        {"refId": "C", "legendFormat": "p99", "expr": "histogram_quantile(0.99, sum by (le) (rate(studybuddy_http_request_seconds_bucket[5m])))"}
+      ]
+    },
+    {
+      "id": 7, "type": "timeseries", "title": "LLM latency p95 by model",
+      "gridPos": {"h": 8, "w": 8, "x": 0, "y": 12},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "s"}},
+      "targets": [{"refId": "A", "legendFormat": "{{model}}", "expr": "histogram_quantile(0.95, sum by (le, model) (rate(studybuddy_llm_call_seconds_bucket[5m])))"}]
+    },
+    {
+      "id": 8, "type": "timeseries", "title": "LLM tokens per minute (cost driver)",
+      "gridPos": {"h": 8, "w": 8, "x": 8, "y": 12},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"refId": "A", "legendFormat": "{{direction}}", "expr": "sum by (direction) (rate(studybuddy_llm_tokens_total[5m])) * 60"}]
+    },
+    {
+      "id": 9, "type": "timeseries", "title": "Question outcomes",
+      "gridPos": {"h": 8, "w": 8, "x": 16, "y": 12},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"refId": "A", "legendFormat": "{{outcome}}", "expr": "sum by (outcome) (rate(studybuddy_questions_total[5m]))"}]
+    },
+    {
+      "id": 10, "type": "timeseries", "title": "Retrieval latency p95 (reranked vs not)",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 20},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "s"}},
+      "targets": [{"refId": "A", "legendFormat": "reranked={{reranked}}", "expr": "histogram_quantile(0.95, sum by (le, reranked) (rate(studybuddy_retrieval_seconds_bucket[5m])))"}]
+    },
+    {
+      "id": 11, "type": "timeseries", "title": "Guardrail and auth events",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 20},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [
+        {"refId": "A", "legendFormat": "guardrail {{stage}}/{{action}}", "expr": "sum by (stage, action) (rate(studybuddy_guardrail_events_total[5m]))"},
+        {"refId": "B", "legendFormat": "auth {{event}}", "expr": "sum by (event) (rate(studybuddy_auth_events_total[5m]))"}
+      ]
+    }
+  ]
+}

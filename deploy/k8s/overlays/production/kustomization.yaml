@@ -1,0 +1,36 @@
+# Production: Postgres, Redis, accounts on, schema owned by a migration Job that runs before sync.
+# Requires the Secret in secrets.example.yaml (create it out-of-band: never commit real values).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+  - hpa.yaml
+  - migrate-job.yaml
+images:
+  - name: yash9886/study-buddy
+    newTag: v15
+  - name: yash9886/study-buddy-web
+    newTag: latest
+patches:
+  - target: {kind: Deployment, name: study-buddy-api}
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: AUTH_ENABLED, value: "true"}
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: DB_CREATE_SCHEMA, value: "false"}
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: DATABASE_URL, valueFrom: {secretKeyRef: {name: study-buddy-secrets, key: DATABASE_URL}}}
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: JWT_SECRET, valueFrom: {secretKeyRef: {name: study-buddy-secrets, key: JWT_SECRET}}}
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: REDIS_URL, valueFrom: {secretKeyRef: {name: study-buddy-secrets, key: REDIS_URL}}}
+  - target: {kind: Deployment, name: study-buddy-web}
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: COOKIE_SECURE, value: "true"}   # serve the web app over HTTPS

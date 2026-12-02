@@ -1,0 +1,24 @@
+# Single-user demo: SQLite on an emptyDir, no accounts. One replica, because every replica would
+# otherwise have its own database. For anything real use overlays/production.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+images:
+  - name: yash9886/study-buddy
+    newTag: v15
+  - name: yash9886/study-buddy-web
+    newTag: latest
+patches:
+  - target: {kind: Deployment, name: study-buddy-api}
+    patch: |-
+      - {op: replace, path: /spec/replicas, value: 1}
+      - op: add
+        path: /spec/template/spec/volumes
+        value: [{name: data, emptyDir: {}}]
+      - op: add
+        path: /spec/template/spec/containers/0/volumeMounts
+        value: [{name: data, mountPath: /data}]
+  - target: {kind: Deployment, name: study-buddy-web}
+    patch: |-
+      - {op: replace, path: /spec/replicas, value: 1}

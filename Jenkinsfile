@@ -1,7 +1,9 @@
 pipeline {
     agent any
     environment {
-        DOCKER_HUB_REPO = "yash9886/study-buddy"
+        API_IMAGE = "yash9886/study-buddy"
+        WEB_IMAGE = "yash9886/study-buddy-web"
+        OVERLAY = "deploy/k8s/overlays/demo/kustomization.yaml"
         DOCKER_HUB_CREDENTIALS_ID = "dockerhub-token"
         IMAGE_TAG = "v${BUILD_NUMBER}"
     }
@@ -12,31 +14,40 @@ pipeline {
                 checkout scmGit(branches: [[name: '*/main']], extensions: [], userRemoteConfigs: [[credentialsId: 'github-token', url: 'https://github.com/yashsinghal2004/Study-Buddy']])
             }
         }        
-        stage('Build Docker Image') {
-            steps {
-                script {
-                    echo 'Building Docker image...'
-                    dockerImage = docker.build("${DOCKER_HUB_REPO}:${IMAGE_TAG}")
+        stage('Build Docker Images') {
+            parallel {
+                stage('API (backend/)') {
+                    steps {
+                        script {
+                            apiImage = docker.build("${API_IMAGE}:${IMAGE_TAG}", "./backend")
+                        }
+                    }
                 }
-            }
-        }
-        stage('Push Image to DockerHub') {
-            steps {
-                script {
-                    echo 'Pushing Docker image to DockerHub...'
-                    docker.withRegistry('https://registry.hub.docker.com' , "${DOCKER_HUB_CREDENTIALS_ID}") {
-                        dockerImage.push("${IMAGE_TAG}")
+                stage('Web (frontend/)') {
+                    steps {
+                        script {
+                            webImage = docker.build("${WEB_IMAGE}:${IMAGE_TAG}", "./frontend")
+                        }
                     }
                 }
             }
         }
-        stage('Update Deployment YAML with New Tag') {
+        stage('Push Images to DockerHub') {
             steps {
                 script {
-                    sh """
-                    sed -i 's|image: yash9886/study-buddy:.*|image: yash9886/study-buddy:${IMAGE_TAG}|' manifests/deployment.yaml
-                    """
+                    docker.withRegistry('https://registry.hub.docker.com' , "${DOCKER_HUB_CREDENTIALS_ID}") {
+                        apiImage.push("${IMAGE_TAG}")
+                        webImage.push("${IMAGE_TAG}")
+                    }
                 }
+            }
+        }
+        stage('Update Image Tags in Kustomize Overlay') {
+            steps {
+                sh '''
+                sed -i "/name: yash9886\/study-buddy$/{n;s/newTag: .*/newTag: ${IMAGE_TAG}/}" ${OVERLAY}
+                sed -i "/name: yash9886\/study-buddy-web$/{n;s/newTag: .*/newTag: ${IMAGE_TAG}/}" ${OVERLAY}
+                '''
             }
         }
         stage('Commit Updated YAML') {
@@ -46,7 +57,7 @@ pipeline {
                         sh '''
                         git config user.name "yashsinghal2004"
                         git config user.email "yashsinghal9886@gmail.com"
-                        git add manifests/deployment.yaml
+                        git add ${OVERLAY}
                         git commit -m "Update image tag to ${IMAGE_TAG}" || echo "No changes to commit"
                         git push https://${GIT_USER}:${GIT_PASS}@github.com/yashsinghal2004/Study-Buddy.git HEAD:main
                         '''
